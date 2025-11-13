@@ -5,7 +5,7 @@ import {PlatformUtil} from '../../utils/PlatformUtil';
 import {PlatformModel} from '../../staticModels/PlatformModel';
 import {EventType} from '../../data/enums/EventType';
 import {GeneralSelector} from '../../store/selectors/GeneralSelector';
-import {EnvironmentUtil} from '../../utils/EnvironmentUtil';
+import {LabelsSelector} from '../../store/selectors/LabelsSelector';
 
 export class AppInitializer {
     public static inti():void {
@@ -19,12 +19,35 @@ export class AppInitializer {
         ContextManager.init();
     }
 
+    private static hasUnsavedProgress(): boolean {
+        const projectType = GeneralSelector.getProjectType();
+        if (projectType == null) {
+            return false;
+        }
+
+        const imagesData = LabelsSelector.getImagesData();
+        if (imagesData.length === 0) {
+            return false;
+        }
+
+        // Check if any image has labels/annotations
+        return imagesData.some(image => 
+            image.labelRects.length > 0 ||
+            image.labelPoints.length > 0 ||
+            image.labelLines.length > 0 ||
+            image.labelPolygons.length > 0 ||
+            image.labelNameIds.length > 0
+        );
+    }
+
     private static handleAccidentalPageExit = () => {
         window.onbeforeunload = (event) => {
-            const projectType = GeneralSelector.getProjectType();
-            if (projectType != null && EnvironmentUtil.isProd()) {
+            if (AppInitializer.hasUnsavedProgress()) {
+                // Modern browsers ignore custom messages and show their own
+                // but we still need to set returnValue to trigger the dialog
                 event.preventDefault();
-                event.returnValue = '';
+                event.returnValue = 'You have unsaved progress. Are you sure you want to leave?';
+                return event.returnValue;
             }
         }
     };

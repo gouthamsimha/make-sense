@@ -76,6 +76,7 @@ const TagLabelsList: React.FC<IProps> = (
                 </div>
             }),
             <ImageButton
+                key="add-new-label-button"
                 image={"ico/plus.png"}
                 imageAlt={"plus"}
                 buttonSize={{width: 32, height: 32}}
